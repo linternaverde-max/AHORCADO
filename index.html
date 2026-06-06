@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Juego del Ahorcado Clásico interactivo con herramientas de inspección de cadenas de texto y lógica de programación en JavaScript.">
+    <title>Ahorcado Interactivo - Lógica de Palabras & Cadenas</title>
+    
+    <!-- Google Fonts: Outfit (modern sans) & JetBrains Mono (code) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-logo">
+                <span class="logo-icon">🪓</span>
+                <div class="logo-text">
+                    <h1>AHORCADO</h1>
+                    <p>Lógica de Cadenas & Palabras</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button id="btn-sound" class="btn-icon" aria-label="Alternar sonido" title="Sonido Activado">
+                    <span class="icon-on">🔊</span>
+                    <span class="icon-off hidden">🔇</span>
+                </button>
+                <button id="btn-help" class="btn-icon" aria-label="Cómo jugar" title="Instrucciones">
+                    <span>❓</span>
+                </button>
+                <div class="streak-badge">
+                    <span class="streak-label">Racha 🔥</span>
+                    <span id="streak-count" class="streak-value">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="game-layout">
+            
+            <!-- LEFT PANEL: Game screen -->
+            <section class="game-section glass-panel">
+                <div class="game-header">
+                    <div class="category-info">
+                        <span class="info-label">Categoría</span>
+                        <h2 id="current-category" class="category-name">Cargando...</h2>
+                    </div>
+                    <div class="attempts-info">
+                        <span class="info-label">Intentos restantes</span>
+                        <div class="attempts-counter">
+                            <span id="attempts-left" class="attempts-num">6</span><span class="attempts-max">/6</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ahorcado SVG Container -->
+                <div class="svg-container">
+                    <svg id="hangman-svg" viewBox="0 0 200 220" width="100%" height="100%">
+                        <!-- Horca (Siempre visible) -->
+                        <!-- Base -->
+                        <path d="M 20,200 L 180,200" class="gallows-part base" />
+                        <!-- Poste vertical -->
+                        <path d="M 50,200 L 50,30" class="gallows-part pole" />
+                        <!-- Viga superior -->
+                        <path d="M 50,30 L 130,30" class="gallows-part beam" />
+                        <!-- Soporte diagonal -->
+                        <path d="M 50,60 L 80,30" class="gallows-part diagonal" />
+                        <!-- Cuerda -->
+                        <path d="M 130,30 L 130,60" class="gallows-part rope" />
+                        
+                        <!-- Elementos del Ahorcado (Ocultos inicialmente, se muestran agregando la clase 'visible') -->
+                        <!-- 1. Cabeza -->
+                        <circle cx="130" cy="75" r="15" id="part-head" class="body-part" />
+                        <!-- 2. Cuerpo -->
+                        <line x1="130" y1="90" x2="130" y2="140" id="part-body" class="body-part" />
+                        <!-- 3. Brazo Izquierdo -->
+                        <line x1="130" y1="105" x2="105" y2="120" id="part-left-arm" class="body-part" />
+                        <!-- 4. Brazo Derecho -->
+                        <line x1="130" y1="105" x2="155" y2="120" id="part-right-arm" class="body-part" />
+                        <!-- 5. Pierna Izquierda -->
+                        <line x1="130" y1="140" x2="110" y2="180" id="part-left-leg" class="body-part" />
+                        <!-- 6. Pierna Derecha -->
+                        <line x1="130" y1="140" x2="150" y2="180" id="part-right-leg" class="body-part" />
+
+                        <!-- Cara (Detalle premium cuando pierde) -->
+                        <g id="part-face" class="body-part face-details">
+                            <!-- Ojo izquierdo (X) -->
+                            <line x1="123" y1="71" x2="127" y2="75" />
+                            <line x1="127" y1="71" x2="123" y2="75" />
+                            <!-- Ojo derecho (X) -->
+                            <line x1="133" y1="71" x2="137" y2="75" />
+                            <line x1="137" y1="71" x2="133" y2="75" />
+                            <!-- Boca triste -->
+                            <path d="M 124,84 Q 130,80 136,84" />
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Word Display -->
+                <div class="word-container">
+                    <div id="word-display" class="word-letters"></div>
+                </div>
+
+                <!-- Keyboard Grid -->
+                <div class="keyboard-container">
+                    <div id="virtual-keyboard" class="keyboard"></div>
+                </div>
+
+                <!-- Game Controls -->
+                <div class="game-controls">
+                    <button id="btn-next-word" class="btn btn-primary">
+                        <span>Siguiente Palabra</span>
+                        <span class="btn-icon-right">➡️</span>
+                    </button>
+                    <button id="btn-custom-challenge" class="btn btn-secondary">
+                        <span>Retar a un Amigo</span>
+                        <span class="btn-icon-right">👤</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: Educational String Inspector -->
+            <section class="inspector-section glass-panel">
+                <div class="inspector-header">
+                    <h3>🔍 Inspector de Cadenas</h3>
+                    <p>Lógica de programación y manipulación de texto en tiempo real</p>
+                </div>
+
+                <div class="inspector-body">
+                    <!-- Palabra en Memoria -->
+                    <div class="inspector-card">
+                        <div class="card-header">
+                            <span class="badge badge-variable">const palabraSecreta</span>
+                            <span class="data-type">String</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="inspector-value-row">
+                                <span class="label">Valor original:</span>
+                                <span id="inspect-raw-word" class="value text-highlight">"..."</span>
+                            </div>
+                            <div class="inspector-value-row">
+                                <span class="label">Longitud (`.length`):</span>
+                                <span id="inspect-word-length" class="value number-highlight">0</span>
+                            </div>
+                            <div class="inspector-value-row">
+                                <span class="label">Normalizado (Sin acentos):</span>
+                                <span id="inspect-normalized-word" class="value text-highlight">"..."</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Estado del Array de Adivinanzas -->
+                    <div class="inspector-card">
+                        <div class="card-header">
+                            <span class="badge badge-variable">let estadoPalabra</span>
+                            <span class="data-type">Array</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="code-block">
+                                <span class="code-bracket">[</span>
+                                <span id="inspect-array-content" class="code-elements">...</span>
+                                <span class="code-bracket">]</span>
+                            </div>
+                            <div class="inspector-value-row">
+                                <span class="label">Método para mostrar:</span>
+                                <span class="code-snippet">estadoPalabra.join(" ")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Letras Utilizadas / Set -->
+                    <div class="inspector-card">
+                        <div class="card-header">
+                            <span class="badge badge-variable">const letrasIntentadas</span>
+                            <span class="data-type">Set</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="inspector-value-row">
+                                <span class="label">Elementos (Set):</span>
+                                <span id="inspect-guessed-set" class="value set-highlight">{ }</span>
+                            </div>
+                            <div class="inspector-value-row">
+                                <span class="label">Falladas:</span>
+                                <span id="inspect-failed-list" class="value text-error">Ninguna</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bitácora de Métodos Javascript -->
+                    <div class="inspector-card explanation-card">
+                        <div class="card-header">
+                            <h4>🛠️ Operaciones de Cadena Aplicadas</h4>
+                        </div>
+                        <div class="card-content">
+                            <ul class="method-list">
+                                <li>
+                                    <div class="method-signature">`.normalize("NFD")`</div>
+                                    <p class="method-desc">Descompone caracteres unicode (como vocales con acento) en sus partes separadas (letra + acento).</p>
+                                </li>
+                                <li>
+                                    <div class="method-signature">`.replace(/[\u0300-\u036f]/g, "")`</div>
+                                    <p class="method-desc">Usa una expresión regular para remover los símbolos diacríticos (acentos, diéresis) resultantes.</p>
+                                </li>
+                                <li>
+                                    <div class="method-signature">`.split("")`</div>
+                                    <p class="method-desc">Convierte la palabra string en un array de caracteres individuales para poder iterar y comparar.</p>
+                                </li>
+                                <li>
+                                    <div class="method-signature">`.includes(letra)`</div>
+                                    <p class="method-desc">Determina si la letra ingresada existe dentro de la palabra secreta normalizada.</p>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: GAME OVER -->
+    <div id="modal-gameover" class="modal-overlay hidden">
+        <div class="modal-content glass-panel animate-zoom">
+            <div id="gameover-banner" class="modal-banner">
+                <span id="gameover-emoji" class="banner-emoji">🎉</span>
+                <h3 id="gameover-title">¡Victoria!</h3>
+            </div>
+            
+            <div class="modal-body">
+                <p id="gameover-message">¡Has adivinado la palabra secreta con éxito!</p>
+                <div class="word-reveal">
+                    <span class="reveal-label">La palabra era:</span>
+                    <span id="reveal-word" class="reveal-value">PALABRA</span>
+                </div>
+                <div class="gameover-stats">
+                    <div class="stat-box">
+                        <span class="stat-val" id="stat-attempts">0</span>
+                        <span class="stat-lbl">Errores</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-val" id="stat-streak">0</span>
+                        <span class="stat-lbl">Racha Actual</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="btn-restart" class="btn btn-primary btn-block">Jugar de Nuevo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CUSTOM CHALLENGE -->
+    <div id="modal-custom" class="modal-overlay hidden">
+        <div class="modal-content glass-panel animate-zoom">
+            <div class="modal-header">
+                <h3>👤 Retar a un Amigo</h3>
+                <button id="btn-close-custom" class="btn-close" aria-label="Cerrar modal">&times;</button>
+            </div>
+            
+            <form id="form-custom-word" class="modal-body">
+                <p>Escribe una palabra o frase corta en español para que tu amigo intente adivinarla. Se filtrarán automáticamente los caracteres no válidos.</p>
+                
+                <div class="form-group">
+                    <label for="custom-word-input">Palabra o Frase Secreta</label>
+                    <input type="text" id="custom-word-input" autocomplete="off" placeholder="Ej: Programacion" maxlength="20" required>
+                    <div id="custom-word-preview" class="input-preview">Se guardará como: <span id="preview-normalized">-</span></div>
+                </div>
+
+                <div class="validation-warning hidden" id="validation-warning">
+                    ⚠️ Solo se permiten letras (A-Z) y espacios. Los números y símbolos serán eliminados.
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="btn-cancel-custom" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" id="btn-submit-custom" class="btn btn-primary">Iniciar Reto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: HELP / HOW TO PLAY -->
+    <div id="modal-help" class="modal-overlay hidden">
+        <div class="modal-content glass-panel animate-zoom">
+            <div class="modal-header">
+                <h3>❓ ¿Cómo Jugar?</h3>
+                <button id="btn-close-help" class="btn-close" aria-label="Cerrar modal">&times;</button>
+            </div>
+            
+            <div class="modal-body help-body">
+                <ol>
+                    <li>El objetivo es adivinar la palabra secreta antes de que el ahorcado se complete (<strong>6 intentos</strong>).</li>
+                    <li>Selecciona letras haciendo clic en el teclado virtual o presionando las teclas físicas de tu teclado.</li>
+                    <li>Si adivinas una letra correcta, esta se revelará en su posición correspondiente. Las letras con acento (como á, é, í, ó, ú, ü) se revelarán automáticamente al presionar la letra base sin acento.</li>
+                    <li>Si la letra es incorrecta, se dibujará una parte del cuerpo del ahorcado y perderás un intento.</li>
+                    <li><strong>¡Aprende Programación!</strong> Observa el panel de la derecha (<strong>Inspector de Cadenas</strong>) mientras juegas. Verás cómo JavaScript procesa las cadenas, almacena el estado en arrays y aplica métodos en tiempo real.</li>
+                </ol>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="btn-close-help-confirm" class="btn btn-primary btn-block">¡Entendido!</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
